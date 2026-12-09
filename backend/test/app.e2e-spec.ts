@@ -1,29 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import { startApp, type TestApp } from './helpers.js';
 
 describe('health (e2e)', () => {
-  let app: INestApplication<App>;
+  let t: TestApp;
+  beforeAll(async () => (t = await startApp()));
+  afterAll(() => t?.close());
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
-  });
-
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect({ ok: true, service: 'small-web api' });
-  });
-
-  afterEach(async () => {
-    await app.close();
-  });
+  it('GET / says it is up', () =>
+    t.api().get('/').expect(200).expect({ ok: true, service: 'small-web api' }));
 });

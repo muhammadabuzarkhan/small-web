@@ -1,15 +1,14 @@
-import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { config } from './config.js';
+import { configureApp } from './setup.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
   });
-  app.enableCors({ origin: config.webOrigin });
-  // zod schemas on @Body/@Query/@Param are checked here
-  app.useGlobalPipes(new StandardSchemaValidationPipe());
+  configureApp(app);
   await app.listen(config.port);
   console.log(`API listening on http://localhost:${config.port}`);
 }
