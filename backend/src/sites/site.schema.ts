@@ -5,20 +5,20 @@ import type { HydratedDocument } from 'mongoose';
 // of that revision for search. The HTML itself lives in `revisions`.
 @Schema({ collection: 'sites', versionKey: false, timestamps: true })
 export class Site {
-  @Prop({ required: true, unique: true })
+  @Prop({ type: String, required: true, unique: true })
   address: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   authorId: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   title: string;
 
   // plain text of the current revision, only here to be searched
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   text: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   currentRev: number;
 
   createdAt: Date;

@@ -8,14 +8,14 @@ export type Via = (typeof VIA)[number];
 // way. History is just these, newest first. Nothing is ever updated.
 @Schema({ collection: 'visits', versionKey: false })
 export class Visit {
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   personId: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   address: string;
 
   // false = "nowhere": no site lives at that address (or it isn't one)
-  @Prop({ required: true })
+  @Prop({ type: Boolean, required: true })
   found: boolean;
 
   // which revision they saw, and its title at the time
@@ -25,15 +25,15 @@ export class Visit {
   @Prop({ type: String, default: null })
   title: string | null;
 
-  @Prop({ required: true, enum: VIA })
+  @Prop({ type: String, required: true, enum: VIA })
   via: Via;
 
-  @Prop({ required: true })
+  @Prop({ type: Date, required: true })
   at: Date;
 
   // seed data is tagged so re-seeding can replace it without touching visits
   // people made by hand
-  @Prop({ default: false })
+  @Prop({ type: Boolean, default: false })
   seeded: boolean;
 }
 

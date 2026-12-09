@@ -9,7 +9,7 @@ export class Person {
   @Prop({ type: String, required: true })
   _id: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   name: string;
 }
 

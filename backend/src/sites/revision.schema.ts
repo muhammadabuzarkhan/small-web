@@ -6,23 +6,23 @@ import type { HydratedDocument } from 'mongoose';
 // since: the history entry remembers the revision number.
 @Schema({ collection: 'revisions', versionKey: false })
 export class Revision {
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   address: string;
 
-  @Prop({ required: true })
+  @Prop({ type: Number, required: true })
   rev: number;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   authorId: string;
 
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   title: string;
 
   // exactly what the author sent, sanitized only when it's served
-  @Prop({ required: true })
+  @Prop({ type: String, required: true })
   html: string;
 
-  @Prop({ required: true, default: () => new Date() })
+  @Prop({ type: Date, required: true, default: () => new Date() })
   publishedAt: Date;
 }
 
