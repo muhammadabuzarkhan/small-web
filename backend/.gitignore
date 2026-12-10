@@ -4,3 +4,4 @@ coverage/
 .mongo-data/
 .env
 *.log
+*.tsbuildinfo
