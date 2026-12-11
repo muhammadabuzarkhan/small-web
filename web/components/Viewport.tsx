@@ -56,9 +56,10 @@ interface Props {
   people: Person[];
   onHover: (href: string | null) => void;
   onPublished: (address: string) => void;
+  onDirectory: (directory: DirectoryEntry[]) => void;
 }
 
-export function Viewport({ browser, directory, people, onHover, onPublished }: Props) {
+export function Viewport({ browser, directory, people, onHover, onPublished, onDirectory }: Props) {
   const { entry, content, snapshot, navigate, remember, reload } = browser;
   if (!entry || !content) {
     return <div className="flex-1 bg-stone-50" />;
@@ -107,7 +108,11 @@ export function Viewport({ browser, directory, people, onHover, onPublished }: P
     case 'home':
       page = (
         <HomePage
+          key={entry.id}
+          entryId={entry.id}
           directory={content.directory}
+          remember={remember}
+          onDirectory={onDirectory}
           person={person}
           onOpen={(a) => open(a, 'link')}
           onSearch={search}

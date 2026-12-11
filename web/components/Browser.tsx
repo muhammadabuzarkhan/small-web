@@ -13,7 +13,7 @@ import { Viewport } from './Viewport';
 
 export function Browser() {
   const browser = useBrowser();
-  const { status, content, entry, error, pending, person, navigate, stop } = browser;
+  const { status, entry, error, pending, person, navigate, stop } = browser;
 
   const [people, setPeople] = useState<Person[]>([]);
   const [peopleError, setPeopleError] = useState<string | null>(null);
@@ -54,7 +54,6 @@ export function Browser() {
     (href: string | null) => setHover(entry && href ? { entryId: entry.id, href } : null),
     [entry],
   );
-  const suggestions = content?.kind === 'home' ? content.directory : directory;
 
   const go = useCallback((target: Target) => void navigate(target, 'typed'), [navigate]);
 
@@ -90,7 +89,7 @@ export function Browser() {
           onStop={browser.stop}
           onHome={() => go(HOME)}
         >
-          <AddressBar ref={addressBar} location={browser.location} directory={suggestions} onGo={go} />
+          <AddressBar ref={addressBar} location={browser.location} directory={directory} onGo={go} />
           <nav className="hidden items-center gap-3 text-sm text-stone-600 md:flex">
             <button className="hover:text-stone-900" onClick={() => go({ kind: 'history' })}>
               History
@@ -123,6 +122,7 @@ export function Browser() {
           people={people}
           onHover={onHover}
           onPublished={onPublished}
+          onDirectory={setDirectory}
         />
       </main>
 

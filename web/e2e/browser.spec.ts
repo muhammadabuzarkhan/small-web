@@ -183,3 +183,20 @@ test('a hostile page stays in its frame', async ({ page }) => {
   await page.getByRole('button', { name: 'Home' }).click();
   await expect(address(page)).toHaveValue('about:home');
 });
+
+test('home catches up with sites published while you were away', async ({ page, request }) => {
+  await start(page, 'chioma');
+  await expect(page.getByText('fresh-site.zz')).toHaveCount(0);
+  await type(page, 'tidepool.zz');
+  await expect(address(page)).toHaveValue('tidepool.zz');
+
+  const res = await request.post(`${API}/sites`, {
+    data: { address: 'fresh-site.zz', authorId: 'chioma', html: '<h1>Fresh</h1>' },
+  });
+  expect(res.ok()).toBe(true);
+
+  // back to the home that was left, and it shows the new site without a reload
+  await back(page).click();
+  await expect(address(page)).toHaveValue('about:home');
+  await expect(page.getByText('fresh-site.zz').first()).toBeVisible();
+});

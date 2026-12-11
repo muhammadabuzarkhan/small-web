@@ -1,11 +1,17 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 import { ago } from '@/lib/format';
+import type { Snapshot } from '@/lib/navigation/snapshots';
 import type { DirectoryEntry, Person } from '@/lib/types';
 import { Address, PageShell, SearchBox } from './common';
 
 interface Props {
+  entryId: string;
   directory: DirectoryEntry[];
+  remember: (entryId: string, change: Partial<Snapshot>) => void;
+  onDirectory: (directory: DirectoryEntry[]) => void;
   person: Person | undefined;
   onOpen: (address: string) => void;
   onSearch: (q: string) => void;
@@ -13,7 +19,27 @@ interface Props {
   onPublish: () => void;
 }
 
-export function HomePage({ directory, person, onOpen, onSearch, onEdit, onPublish }: Props) {
+export function HomePage({ entryId, directory: saved, remember, onDirectory, person, onOpen, onSearch, onEdit, onPublish }: Props) {
+  // Sites are restored exactly as they were left, but home is a list of the
+  // whole web, so it shows the saved copy at once (scroll and all) and then
+  // quietly catches up with anything published since.
+  const [directory, setDirectory] = useState(saved);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api
+      .directory(ctrl.signal)
+      .then((fresh) => {
+        onDirectory(fresh);
+        if (JSON.stringify(fresh) === JSON.stringify(saved)) return;
+        setDirectory(fresh);
+        remember(entryId, { view: { kind: 'home', directory: fresh } });
+      })
+      .catch(() => {}); // offline: the saved list is still a fine list
+    return () => ctrl.abort();
+    // only when this entry is shown
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entryId]);
+
   const mine = person ? directory.filter((d) => d.author.id === person.id) : [];
 
   return (
