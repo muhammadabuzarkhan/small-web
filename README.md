@@ -1,16 +1,22 @@
 # small web
 
-Needs Node 22+ and MongoDB. If you don't have MongoDB, step 1 starts one for you.
+Needs Node 22+. MongoDB too, but step 1 starts one for you if you don't have it.
 
 ## 1. Database
 
 ```bash
 cd backend
 npm install --legacy-peer-deps
-npm run db            # local MongoDB on 27017, leave it running
+npm run db            # MongoDB on 27017, leave it running
 ```
 
-Or `docker compose up -d` from the repo root, or use your own MongoDB by setting `MONGODB_URI`.
+Or with Docker, from the repo root:
+
+```bash
+docker compose up -d
+```
+
+Or point `MONGODB_URI` at your own (see Settings).
 
 ## 2. Seed
 
@@ -35,6 +41,13 @@ npm install --legacy-peer-deps
 npm run dev           # http://localhost:3000
 ```
 
+## Production build
+
+```bash
+cd backend && npm run build && npm run start:prod
+cd web && npm run build && npm start
+```
+
 ## Tests
 
 ```bash
@@ -43,6 +56,8 @@ cd web && npm test
 ```
 
 ## Settings
+
+Copy `backend/.env.example` to `backend/.env`, or `web/.env.example` to `web/.env.local`, to change them.
 
 | Variable | Default |
 |---|---|
