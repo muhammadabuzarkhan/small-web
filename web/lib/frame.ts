@@ -112,13 +112,31 @@ const BRIDGE = `
     }, 120);
   }, { passive: true });
 
+  // Put the page back where it was left. Chrome can still reset a new
+  // frame's scroll after load, so keep putting it back for a moment, and
+  // stop the instant the reader scrolls for themselves.
+  var touched = false;
+  function mine() { touched = true; }
+  ['wheel', 'keydown', 'touchstart', 'mousedown'].forEach(function (t) {
+    window.addEventListener(t, mine, { passive: true, capture: true });
+  });
   function restore() {
+    if (touched) return;
     if (opts.scroll > 0) window.scrollTo(0, opts.scroll);
     else if (opts.fragment) jumpTo(opts.fragment);
     lastY = Math.round(window.scrollY);
   }
-  if (document.readyState === 'complete') restore();
-  else window.addEventListener('load', restore);
+  function settle() {
+    var until = Date.now() + 600;
+    (function again() {
+      restore();
+      if (!touched && Date.now() < until) requestAnimationFrame(again);
+    })();
+  }
+  if (opts.scroll > 0 || opts.fragment) {
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('load', settle);
+  }
 })(OPTIONS);
 `;
 

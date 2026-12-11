@@ -55,6 +55,13 @@ cd backend && npm test && npm run test:e2e
 cd web && npm test
 ```
 
+Browser tests (bring up their own database, API and web app on ports 4100 and 3100):
+
+```bash
+cd backend && npm run build
+cd web && npx playwright install chromium && npm run test:e2e
+```
+
 ## Settings
 
 Copy `backend/.env.example` to `backend/.env`, or `web/.env.example` to `web/.env.local`, to change them.

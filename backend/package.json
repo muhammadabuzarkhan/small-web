@@ -22,7 +22,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "db": "tsx scripts/dev-db.ts",
     "seed": "tsx seed/seed.ts",
-    "seed:fresh": "tsx seed/seed.ts --fresh"
+    "seed:fresh": "tsx seed/seed.ts --fresh",
+    "e2e:stack": "tsx scripts/e2e-stack.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

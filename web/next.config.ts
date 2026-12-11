@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // the browser tests build into their own folder so they can run next to `next dev`
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   experimental: {
     agentFeedback: true,
   },
