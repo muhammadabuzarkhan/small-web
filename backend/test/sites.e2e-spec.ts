@@ -93,4 +93,24 @@ describe('sites (e2e)', () => {
     const wren = res.body.find((p: { id: string }) => p.id === 'wren');
     expect(wren).toEqual({ id: 'wren', name: 'Wren Halloway', sites: 1 });
   });
+
+  it('gives back the raw source of the latest revision, for editing', async () => {
+    const res = await t.api().get('/sites/sneaky.zz/source').expect(200);
+    expect(res.body).toMatchObject({ address: 'sneaky.zz', rev: 1, authorId: 'bram' });
+    expect(res.body.html).toContain('<script>'); // as written; the browser never renders it
+    await t.api().get('/sites/wrecks.zz/source').expect(404);
+  });
+
+  it('previews through the same containment, without storing anything', async () => {
+    const res = await t
+      .api()
+      .post('/preview')
+      .send({ html: '<title>Draft</title><h1>Hi</h1><script>alert(1)</script><a href="tidepool.zz">t</a>' })
+      .expect(200);
+    expect(res.body.title).toBe('Draft');
+    expect(res.body.html).not.toContain('<script');
+    expect(res.body.html).toContain('data-sw-href="tidepool.zz"');
+    const dir = await t.api().get('/sites').expect(200);
+    expect(dir.body.map((s: { title: string }) => s.title)).not.toContain('Draft');
+  });
 });

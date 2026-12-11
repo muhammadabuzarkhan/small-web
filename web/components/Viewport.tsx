@@ -3,6 +3,12 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { resolveLink } from '@/lib/address';
 import type { BrowserApi } from '@/lib/navigation/useBrowser';
+import type { DirectoryEntry, Person } from '@/lib/types';
+import { HistoryPage } from './pages/HistoryPage';
+import { HomePage } from './pages/HomePage';
+import { NowherePage } from './pages/NowherePage';
+import { PublishPage } from './pages/PublishPage';
+import { SearchPage } from './pages/SearchPage';
 import { SitePage } from './pages/SitePage';
 
 /**
@@ -44,32 +50,106 @@ function Scroller({
   );
 }
 
-export function Viewport({ browser, onHover }: { browser: BrowserApi; onHover: (href: string | null) => void }) {
+interface Props {
+  browser: BrowserApi;
+  directory: DirectoryEntry[];
+  people: Person[];
+  onHover: (href: string | null) => void;
+  onPublished: (address: string) => void;
+}
+
+export function Viewport({ browser, directory, people, onHover, onPublished }: Props) {
   const { entry, content, snapshot, navigate, remember, reload } = browser;
   if (!entry || !content) {
     return <div className="flex-1 bg-stone-50" />;
   }
 
-  if (content.kind === 'site') {
-    return (
-      <SitePage
-        entryId={entry.id}
-        page={content.page}
-        fragment={content.fragment}
-        scroll={snapshot.scroll}
-        onLink={(href) => void navigate(resolveLink(href), 'link')}
-        onHover={onHover}
-        onScroll={(y) => remember(entry.id, { scroll: y })}
-        onLatest={() => void reload()}
-      />
-    );
+  const person = people.find((p) => p.id === entry.person);
+  const open = (address: string, via: 'link' | 'search' | 'history') => void navigate({ kind: 'site', address }, via);
+  const search = (q: string) => void navigate({ kind: 'search', q }, 'typed');
+  const publishAt = (address?: string) => void navigate({ kind: 'publish', address }, 'typed');
+
+  switch (content.kind) {
+    case 'site':
+      return (
+        <SitePage
+          entryId={entry.id}
+          page={content.page}
+          fragment={content.fragment}
+          scroll={snapshot.scroll}
+          onLink={(href) => void navigate(resolveLink(href), 'link')}
+          onHover={onHover}
+          onScroll={(y) => remember(entry.id, { scroll: y })}
+          onLatest={() => void reload()}
+          canEdit={content.page.author.id === entry.person}
+          onEdit={() => publishAt(content.page.address)}
+        />
+      );
+
+    case 'publish':
+      // keyed by entry: a different publish entry is a different draft
+      return (
+        <PublishPage
+          key={entry.id}
+          entryId={entry.id}
+          person={person}
+          address={content.address}
+          draft={snapshot.draft}
+          directory={directory}
+          remember={remember}
+          onPublished={onPublished}
+        />
+      );
+  }
+
+  let page: ReactNode;
+  switch (content.kind) {
+    case 'home':
+      page = (
+        <HomePage
+          directory={content.directory}
+          person={person}
+          onOpen={(a) => open(a, 'link')}
+          onSearch={search}
+          onEdit={publishAt}
+          onPublish={() => publishAt()}
+        />
+      );
+      break;
+    case 'search':
+      page = <SearchPage result={content.result} onOpen={(a) => open(a, 'search')} onSearch={search} />;
+      break;
+    case 'history':
+      page = (
+        <HistoryPage
+          key={entry.id}
+          entryId={entry.id}
+          person={entry.person}
+          personName={person?.name ?? entry.person}
+          items={content.items}
+          next={content.next}
+          remember={remember}
+          onOpen={(a) => open(a, 'history')}
+        />
+      );
+      break;
+    case 'nowhere':
+      page = (
+        <NowherePage
+          address={content.address}
+          reason={content.reason}
+          canGoBack={browser.canGoBack}
+          onBack={browser.back}
+          onPublish={publishAt}
+          onSearch={search}
+        />
+      );
+      break;
   }
 
   return (
     <Scroller key={entry.id} entryId={entry.id} scroll={snapshot.scroll} remember={remember}>
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <h1 className="font-serif text-3xl text-stone-900">{content.kind}</h1>
-      </div>
+      {page}
     </Scroller>
   );
 }

@@ -21,21 +21,31 @@ export function Browser() {
   const [hover, setHover] = useState<{ entryId: string; href: string } | null>(null);
   const addressBar = useRef<AddressBarHandle>(null);
 
-  useEffect(() => {
+  // People and the directory of sites are fetched when the browser opens and
+  // again after a publish. Home has its own copy of the directory, so that
+  // one wins while it's on screen.
+  const refresh = useCallback(() => {
     api
       .people()
-      .then(setPeople)
+      .then((list) => {
+        setPeople(list);
+        setPeopleError(null);
+      })
       .catch(() => setPeopleError("Can't reach the small web. Is the API running on port 4000?"));
-  }, []);
-
-  // The address bar suggests every known address. Fetched once; home has a
-  // fresher list, so that wins while it's on screen.
-  useEffect(() => {
     api
       .directory()
       .then(setDirectory)
       .catch(() => {});
   }, []);
+  useEffect(refresh, [refresh]);
+
+  const onPublished = useCallback(
+    (address: string) => {
+      refresh();
+      void navigate({ kind: 'site', address }, 'typed');
+    },
+    [refresh, navigate],
+  );
 
   // A hovered link belongs to the page it was on, so it's kept with that
   // page's entry id and simply ignored once another entry is showing.
@@ -107,7 +117,13 @@ export function Browser() {
       )}
 
       <main className="flex min-h-0 flex-1 flex-col">
-        <Viewport browser={browser} onHover={onHover} />
+        <Viewport
+          browser={browser}
+          directory={directory}
+          people={people}
+          onHover={onHover}
+          onPublished={onPublished}
+        />
       </main>
 
       <StatusBar hover={hovered} loading={status === 'loading' && pending ? targetToString(pending) : null} />

@@ -47,6 +47,21 @@ export const api = {
   page: (address: string, rev?: number, signal?: AbortSignal) =>
     call<Page>(`/sites/${enc(address)}${rev ? `?rev=${rev}` : ''}`, { signal }),
 
+  /** The HTML as written, for editing your own site. Only ever goes into a textarea. */
+  source: (address: string, signal?: AbortSignal) =>
+    call<{ address: string; rev: number; authorId: string; html: string }>(
+      `/sites/${enc(address)}/source`,
+      { signal },
+    ),
+
+  /** Contained HTML for a draft, exactly as it would be served. Stores nothing. */
+  preview: (html: string, signal?: AbortSignal) =>
+    call<{ title: string | null; html: string }>('/preview', {
+      method: 'POST',
+      body: JSON.stringify({ html }),
+      signal,
+    }),
+
   publish: (body: { address: string; authorId: string; html: string }) =>
     call<{ address: string; rev: number; title: string }>('/sites', {
       method: 'POST',

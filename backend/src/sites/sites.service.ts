@@ -80,6 +80,24 @@ export class SitesService {
   }
 
   /**
+   * The HTML as the author wrote it, for editing. Never rendered by the
+   * browser, only put back into the editor.
+   */
+  async source(rawAddress: string) {
+    const address = normalizeAddress(rawAddress);
+    const site = isAddress(address) ? await this.sites.findOne({ address }).lean() : null;
+    if (!site) throw new NotFoundException({ message: 'Nothing lives at this address', address });
+    const revision = await this.revisions.findOne({ address, rev: site.currentRev }).lean();
+    if (!revision) throw new NotFoundException({ message: 'Nothing lives at this address', address });
+    return { address, rev: revision.rev, authorId: site.authorId, html: revision.html };
+  }
+
+  /** What a page would look like if published, through the same containment. */
+  preview(html: string) {
+    return { title: pageTitle(html), html: containHtml(html) };
+  }
+
+  /**
    * New address -> revision 1. Existing address -> next revision, but only for
    * the person who first published there.
    */
